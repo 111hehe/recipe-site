@@ -1,0 +1,408 @@
+:root {
+    --brand: #e4572e;
+    --brand-dark: #c93f1f;
+    --bg: #f7f3ee;
+    --text: #333;
+    --muted: #888;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+
+[v-cloak] {
+    display: none;
+}
+
+/* 登录页 */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(circle at 15% 10%, #ffe3c8 0, #f7f3ee 55%, #f1e7dc 100%);
+}
+
+.auth-card {
+    width: 430px;
+    max-width: 100%;
+    padding: 32px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(90, 50, 20, 0.15);
+}
+
+.brand {
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.brand-icon {
+    font-size: 46px;
+    line-height: 1;
+}
+
+.brand h1 {
+    margin: 10px 0 4px;
+    font-size: 25px;
+}
+
+.brand p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.full-btn {
+    width: 100%;
+}
+
+.demo-tip {
+    margin-top: 18px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff7f2;
+    color: #8c7b70;
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+/* 主页面 */
+.app-shell {
+    min-height: 100vh;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 28px;
+    color: #fff;
+    background: linear-gradient(120deg, #f97316, var(--brand-dark));
+    box-shadow: 0 4px 16px rgba(200, 70, 30, 0.25);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo {
+    font-size: 28px;
+}
+
+.site-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.welcome {
+    font-size: 14px;
+}
+
+.header-right .el-tag {
+    border-color: transparent;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+}
+
+.header-right .el-button {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+.header-right .el-button:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff;
+}
+
+.notice-btn {
+    position: relative;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.notice-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.notice-count {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--brand-dark);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 28px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+}
+
+.nav-btn {
+    padding: 14px 18px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #666;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.nav-btn:hover {
+    color: var(--brand);
+}
+
+.nav-btn.active {
+    color: var(--brand);
+    border-bottom-color: var(--brand);
+    font-weight: 700;
+}
+
+.main-content {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+}
+
+/* 搜索区域 */
+.search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding: 16px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.search-bar .el-input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.search-bar .el-select {
+    width: 160px;
+}
+
+/* 菜谱卡片 */
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 18px;
+}
+
+.recipe-card {
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.recipe-card .el-card__body {
+    padding: 0;
+}
+
+.recipe-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 110px;
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    color: #fff;
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.recipe-body {
+    padding: 16px;
+}
+
+.recipe-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.recipe-head h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.recipe-summary {
+    min-height: 38px;
+    margin: 8px 0 14px;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.recipe-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* 标题行 */
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.section-head h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+/* 消息列表 */
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.notification-item {
+    padding: 16px 18px;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.notification-item.unread {
+    border-left: 4px solid var(--brand);
+    background: #fffaf7;
+}
+
+.notification-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.notification-item p {
+    margin: 10px 0;
+    color: #555;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.notification-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #999;
+    font-size: 12px;
+}
+
+/* 弹窗内容 */
+.detail-title {
+    margin: 0 0 8px;
+}
+
+.detail-summary {
+    margin: 8px 0 18px;
+    color: #777;
+}
+
+.pre-text {
+    margin: 8px 0 16px;
+    padding: 12px;
+    background: #fff7f2;
+    border-radius: 8px;
+    font-family: inherit;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.order-recipe-name {
+    margin-bottom: 16px;
+    font-weight: 700;
+}
+
+.el-dialog {
+    max-width: 92vw;
+    border-radius: 14px;
+}
+
+/* 手机屏幕 */
+@media (max-width: 600px) {
+    .app-header {
+        padding: 12px 16px;
+    }
+
+    .nav-bar {
+        padding: 0 8px;
+    }
+
+    .nav-btn {
+        padding: 12px;
+    }
+
+    .main-content {
+        padding: 18px 12px 40px;
+    }
+
+    .search-bar {
+        padding: 12px;
+    }
+
+    .search-bar .el-select {
+        width: 100%;
+    }
+
+    .search-bar .el-button {
+        width: 100%;
+    }
+}

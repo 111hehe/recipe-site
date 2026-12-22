@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菜谱预约网站</title>
+    <link rel="stylesheet" href="/vendor/element-plus/index.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="app" v-cloak>
+    <!-- 未登录：登录 / 注册 -->
+    <div v-if="!currentUser" class="auth-page">
+        <div class="auth-card">
+            <div class="brand">
+                <div class="brand-icon">🍲</div>
+                <h1>菜谱预约网站</h1>
+                <p>家常菜谱查询 · 私厨预约</p>
+            </div>
+
+            <el-tabs v-model="authTab">
+                <el-tab-pane label="登录" name="login">
+                    <el-form label-position="top">
+                        <el-form-item label="用户名">
+                            <el-input v-model="loginForm.username" placeholder="请输入用户名"></el-input>
+                        </el-form-item>
+                        <el-form-item label="密码">
+                            <el-input v-model="loginForm.password" type="password" show-password placeholder="请输入密码"></el-input>
+                        </el-form-item>
+                        <el-button type="primary" class="full-btn" @click="login">登录</el-button>
+                    </el-form>
+                    <div class="demo-tip">
+                        测试账号：user1（普通用户）/ chef1（厨师）/ admin（管理员）<br>
+                        密码都是 123456
+                    </div>
+                </el-tab-pane>
+
+                <el-tab-pane label="注册" name="register">
+                    <el-form label-position="top">
+                        <el-form-item label="用户名">
+                            <el-input v-model="registerForm.username" placeholder="请输入用户名"></el-input>
+                        </el-form-item>
+                        <el-form-item label="密码">
+                            <el-input v-model="registerForm.password" type="password" show-password placeholder="请输入密码"></el-input>
+                        </el-form-item>
+                        <el-form-item label="昵称">
+                            <el-input v-model="registerForm.nickname" placeholder="请输入昵称"></el-input>
+                        </el-form-item>
+                        <el-form-item label="注册角色">
+                            <el-select v-model="registerForm.role" class="full-btn">
+                                <el-option label="普通用户（查看菜谱、下单）" value="USER"></el-option>
+                                <el-option label="厨师（发布菜谱、接单）" value="CHEF"></el-option>
+                            </el-select>
+                        </el-form-item>
+                        <el-button type="primary" class="full-btn" @click="register">注册</el-button>
+                    </el-form>
+                </el-tab-pane>
+            </el-tabs>
+        </div>
+    </div>
+
+    <!-- 已登录 -->
+    <div v-else class="app-shell">
+        <header class="app-header">
+            <div class="header-left">
+                <span class="logo">🍲</span>
+                <span class="site-title">菜谱预约网站</span>
+            </div>
+            <div class="header-right">
+                <span class="welcome">{{ currentUser.nickname }}</span>
+                <el-tag size="small">{{ roleLabel(currentUser.role) }}</el-tag>
+                <button class="notice-btn" @click="switchView('notifications')">
+                    消息
+                    <span v-if="unreadCount > 0" class="notice-count">{{ unreadCount }}</span>
+                </button>
+                <el-button size="small" @click="logout">退出登录</el-button>
+            </div>
+        </header>
+
+        <nav class="nav-bar">
+            <template v-if="currentUser.role === 'USER'">
+                <button class="nav-btn" :class="{ active: activeView === 'recipes' }" @click="switchView('recipes')">菜谱查询</button>
+                <button class="nav-btn" :class="{ active: activeView === 'orders' }" @click="switchView('orders')">我的订单</button>
+            </template>
+            <template v-if="currentUser.role === 'CHEF'">
+                <button class="nav-btn" :class="{ active: activeView === 'myRecipes' }" @click="switchView('myRecipes')">我的菜谱</button>
+                <button class="nav-btn" :class="{ active: activeView === 'chefOrders' }" @click="switchView('chefOrders')">收到的订单</button>
+            </template>
+            <template v-if="currentUser.role === 'ADMIN'">
+                <button class="nav-btn" :class="{ active: activeView === 'pending' }" @click="switchView('pending')">菜谱审核</button>
+            </template>
+            <button class="nav-btn" :class="{ active: activeView === 'notifications' }" @click="switchView('notifications')">消息通知</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- 普通用户：菜谱查询 -->
+            <section v-if="activeView === 'recipes'">
+                <div class="search-bar">
+                    <el-input v-model="search.keyword" placeholder="搜索菜谱标题、简介、食材" clearable></el-input>
+                    <el-select v-model="search.category" placeholder="全部分类" clearable>
+                        <el-option label="家常菜" value="家常菜"></el-option>
+                        <el-option label="川菜" value="川菜"></el-option>
+                        <el-option label="汤羹" value="汤羹"></el-option>
+                        <el-option label="甜点" value="甜点"></el-option>
+                        <el-option label="其他" value="其他"></el-option>
+                    </el-select>
+                    <el-button type="primary" @click="loadRecipes">搜索</el-button>
+                </div>
+
+                <el-empty v-if="recipes.length === 0" description="没有找到菜谱"></el-empty>
+                <div v-else class="recipe-grid">
+                    <el-card v-for="recipe in recipes" :key="recipe.id" class="recipe-card" shadow="hover">
+                        <div class="recipe-cover">{{ recipe.title ? recipe.title.charAt(0) : '菜' }}</div>
+                        <div class="recipe-body">
+                            <div class="recipe-head">
+                                <h3>{{ recipe.title }}</h3>
+                                <el-tag size="small">{{ recipe.category }}</el-tag>
+                            </div>
+                            <p class="recipe-summary">{{ recipe.summary || '暂无简介' }}</p>
+                            <div class="recipe-actions">
+                                <el-button size="small" @click="showRecipe(recipe)">查看做法</el-button>
+                                <el-button size="small" type="primary" @click="openOrder(recipe)">预约下单</el-button>
+                            </div>
+                        </div>
+                    </el-card>
+                </div>
+            </section>
+
+            <!-- 普通用户：我的订单 -->
+            <section v-if="activeView === 'orders'">
+                <div class="section-head"><h2>我的订单</h2></div>
+                <el-table :data="myOrders" empty-text="暂无订单" stripe>
+                    <el-table-column prop="recipeTitle" label="菜谱" min-width="140"></el-table-column>
+                    <el-table-column prop="chefName" label="厨师" width="100"></el-table-column>
+                    <el-table-column prop="remark" label="备注" min-width="140"></el-table-column>
+                    <el-table-column label="状态" width="100">
+                        <template #default="scope">
+                            <el-tag :type="orderTagType(scope.row.status)">{{ orderStatusText(scope.row.status) }}</el-tag>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="createdAt" label="下单时间" width="170"></el-table-column>
+                </el-table>
+            </section>
+
+            <!-- 厨师：我的菜谱 -->
+            <section v-if="activeView === 'myRecipes'">
+                <div class="section-head">
+                    <h2>我的菜谱</h2>
+                    <el-button type="primary" @click="openRecipeForm()">+ 发布菜谱</el-button>
+                </div>
+                <el-table :data="myRecipes" empty-text="还没有菜谱，点击右上角发布" stripe>
+                    <el-table-column prop="title" label="菜谱" min-width="140"></el-table-column>
+                    <el-table-column prop="category" label="分类" width="100"></el-table-column>
+                    <el-table-column label="状态" width="100">
+                        <template #default="scope">
+                            <el-tag :type="recipeTagType(scope.row.status)">{{ recipeStatusText(scope.row.status) }}</el-tag>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="updatedAt" label="更新时间" width="170"></el-table-column>
+                    <el-table-column label="操作" width="160">
+                        <template #default="scope">
+                            <el-button size="small" @click="openRecipeForm(scope.row)">编辑</el-button>
+                            <el-button size="small" type="danger" @click="deleteRecipe(scope.row)">删除</el-button>
+                        </template>
+                    </el-table-column>
+                </el-table>
+            </section>
+
+            <!-- 厨师：收到的订单 -->
+            <section v-if="activeView === 'chefOrders'">
+                <div class="section-head"><h2>收到的订单</h2></div>
+                <el-table :data="chefOrders" empty-text="还没有收到订单" stripe>
+                    <el-table-column prop="recipeTitle" label="菜谱" min-width="140"></el-table-column>
+                    <el-table-column prop="buyerName" label="买家" width="100"></el-table-column>
+                    <el-table-column prop="remark" label="备注" min-width="140"></el-table-column>
+                    <el-table-column label="状态" width="100">
+                        <template #default="scope">
+                            <el-tag :type="orderTagType(scope.row.status)">{{ orderStatusText(scope.row.status) }}</el-tag>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="createdAt" label="下单时间" width="170"></el-table-column>
+                    <el-table-column label="操作" width="180">
+                        <template #default="scope">
+                            <el-button v-if="scope.row.status === 0" size="small" type="primary" @click="updateOrder(scope.row, 1)">接单</el-button>
+                            <el-button v-if="scope.row.status === 0" size="small" type="danger" @click="updateOrder(scope.row, 3)">拒绝</el-button>
+                            <el-button v-if="scope.row.status === 1" size="small" type="success" @click="updateOrder(scope.row, 2)">完成</el-button>
+                        </template>
+                    </el-table-column>
+                </el-table>
+            </section>
+
+            <!-- 管理员：待审核菜谱 -->
+            <section v-if="activeView === 'pending'">
+                <div class="section-head"><h2>待审核菜谱</h2></div>
+                <el-empty v-if="pendingRecipes.length === 0" description="暂无待审核菜谱"></el-empty>
+                <div v-else class="recipe-grid">
+                    <el-card v-for="recipe in pendingRecipes" :key="recipe.id" class="recipe-card" shadow="hover">
+                        <div class="recipe-cover">{{ recipe.title ? recipe.title.charAt(0) : '菜' }}</div>
+                        <div class="recipe-body">
+                            <div class="recipe-head">
+                                <h3>{{ recipe.title }}</h3>
+                                <el-tag size="small">{{ recipe.category }}</el-tag>
+                            </div>
+                            <p class="recipe-summary">{{ recipe.summary || '暂无简介' }}</p>
+                            <div class="recipe-actions">
+                                <el-button size="small" @click="showRecipe(recipe)">查看做法</el-button>
+                                <el-button size="small" type="success" @click="reviewRecipe(recipe, 1)">通过</el-button>
+                                <el-button size="small" type="danger" @click="reviewRecipe(recipe, 2)">拒绝</el-button>
+                            </div>
+                        </div>
+                    </el-card>
+                </div>
+            </section>
+
+            <!-- 消息通知 -->
+            <section v-if="activeView === 'notifications'">
+                <div class="section-head">
+                    <h2>消息通知</h2>
+                    <el-button v-if="unreadCount > 0" size="small" @click="markAllRead">全部标为已读</el-button>
+                </div>
+                <el-empty v-if="notifications.length === 0" description="暂无消息"></el-empty>
+                <div v-else class="notification-list">
+                    <div v-for="item in notifications" :key="item.id" class="notification-item" :class="{ unread: item.isRead === 0 }">
+                        <div class="notification-top">
+                            <strong>{{ item.title }}</strong>
+                            <el-tag size="small" :type="item.isRead === 0 ? 'danger' : 'info'">{{ item.isRead === 0 ? '未读' : '已读' }}</el-tag>
+                        </div>
+                        <p>{{ item.content }}</p>
+                        <div class="notification-bottom">
+                            <span>{{ item.createdAt }}</span>
+                            <el-button v-if="item.isRead === 0" size="small" @click="markRead(item)">标为已读</el-button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 菜谱详情弹窗 -->
+        <el-dialog v-model="recipeDetailVisible" title="菜谱详情" width="560px">
+            <template v-if="selectedRecipe">
+                <h2 class="detail-title">{{ selectedRecipe.title }}</h2>
+                <p><el-tag>{{ selectedRecipe.category }}</el-tag></p>
+                <p class="detail-summary">{{ selectedRecipe.summary }}</p>
+                <h4>食材</h4>
+                <pre class="pre-text">{{ selectedRecipe.ingredients }}</pre>
+                <h4>做法</h4>
+                <pre class="pre-text">{{ selectedRecipe.steps }}</pre>
+            </template>
+        </el-dialog>
+
+        <!-- 厨师发布 / 编辑菜谱弹窗 -->
+        <el-dialog v-model="recipeFormVisible" :title="recipeForm.id ? '编辑菜谱' : '发布菜谱'" width="600px">
+            <el-form label-position="top">
+                <el-form-item label="菜谱名称">
+                    <el-input v-model="recipeForm.title" placeholder="例如：番茄炒蛋"></el-input>
+                </el-form-item>
+                <el-form-item label="分类">
+                    <el-select v-model="recipeForm.category" class="full-btn">
+                        <el-option label="家常菜" value="家常菜"></el-option>
+                        <el-option label="川菜" value="川菜"></el-option>
+                        <el-option label="汤羹" value="汤羹"></el-option>
+                        <el-option label="甜点" value="甜点"></el-option>
+                        <el-option label="其他" value="其他"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="简介">
+                    <el-input v-model="recipeForm.summary" placeholder="一句话介绍"></el-input>
+                </el-form-item>
+                <el-form-item label="食材">
+                    <el-input v-model="recipeForm.ingredients" type="textarea" :rows="3" placeholder="例如：番茄2个；鸡蛋3个"></el-input>
+                </el-form-item>
+                <el-form-item label="做法">
+                    <el-input v-model="recipeForm.steps" type="textarea" :rows="5" placeholder="每步一行"></el-input>
+                </el-form-item>
+                <el-button type="primary" @click="saveRecipe">保存</el-button>
+            </el-form>
+        </el-dialog>
+
+        <!-- 买家下单弹窗 -->
+        <el-dialog v-model="orderDialogVisible" title="预约下单" width="460px">
+            <p class="order-recipe-name">菜谱：{{ orderRecipe ? orderRecipe.title : '' }}</p>
+            <el-form label-position="top">
+                <el-form-item label="备注">
+                    <el-input v-model="orderRemark" type="textarea" :rows="3" placeholder="口味、时间等要求（可不填）"></el-input>
+                </el-form-item>
+                <el-button type="primary" @click="submitOrder">确认下单</el-button>
+            </el-form>
+        </el-dialog>
+    </div>
+</div>
+
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/vendor/element-plus/index.full.min.js"></script>
+<script src="/vendor/element-plus/zh-cn.js"></script>
+<script src="/vendor/axios.min.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
